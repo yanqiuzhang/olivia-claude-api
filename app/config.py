@@ -2,7 +2,8 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    database_url: str = "postgresql://postgres:postgres@localhost:5432/hackathon"
+    backend_url: str = "http://localhost:8000"
+    poll_interval: int = 3  # seconds
     debug: bool = True
 
     class Config:

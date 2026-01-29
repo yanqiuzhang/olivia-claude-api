@@ -1,35 +1,57 @@
-# Hackathon API - FastAPI Backend
+# Queue WebSocket Service
 
-Python FastAPI backend with PostgreSQL database.
+Real-time WebSocket service for queue system status broadcasting.
 
 ## Commands
-- Run dev server: `uv run fastapi dev`
+- Run dev server: `uv run fastapi dev --port 3000`
 - Run tests: `uv run pytest`
 - Sync dependencies: `uv sync`
-- Add dependency: `uv add <package>`
 
 ## Project Structure
 ```
 app/
-├── main.py          # FastAPI app entry point
+├── main.py          # WebSocket server entry point
 ├── config.py        # Pydantic settings
-├── db.py            # SQLAlchemy database setup
-├── models/          # SQLAlchemy ORM models
-├── schemas/         # Pydantic request/response schemas
-└── routers/         # API route handlers
+└── schemas/
+    └── queue.py     # Queue data schemas
 ```
 
-## Database
-- PostgreSQL via Docker Compose
-- SQLAlchemy 2.0 ORM
-- Connection: postgresql://postgres:postgres@localhost:5432/hackathon
+## Configuration
+Environment variables (or .env file):
+- `BACKEND_URL` - Backend API URL (default: http://localhost:8000)
+- `POLL_INTERVAL` - Polling interval in seconds (default: 3)
 
-## API Docs
-- Swagger UI: http://localhost:8000/docs
-- ReDoc: http://localhost:8000/redoc
+## WebSocket API
 
-## Adding Features
-1. Create model in app/models/
-2. Create schemas in app/schemas/
-3. Create router in app/routers/
-4. Register router in app/main.py
+### Connect
+```
+ws://localhost:3000/ws
+```
+
+### Message Format
+```json
+{
+  "type": "state",
+  "data": {
+    "queue": [...],
+    "current": {"number": 1, "counter": "A"},
+    "waiting_count": 5
+  }
+}
+```
+
+### Client Commands
+Send JSON to request actions:
+```json
+{"type": "refresh"}  // Force immediate state refresh
+```
+
+## HTTP Endpoints
+- `GET /` - Service info
+- `GET /health` - Health check with connected clients count
+- `POST /notify` - Trigger immediate broadcast (for backend webhooks)
+
+## Backend API Integration
+Polls these endpoints from the backend:
+- `GET /queue/list` - Get queue items
+- `GET /queue/current` - Get currently serving number
