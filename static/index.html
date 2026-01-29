@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Queue Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .card h2 {
+            color: #333;
+            margin-bottom: 16px;
+            font-size: 1.2em;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        /* Now Serving */
+        .now-serving {
+            text-align: center;
+            padding: 40px;
+        }
+        .current-number {
+            font-size: 5em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+        .current-name {
+            font-size: 1.5em;
+            color: #666;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+        .no-serving {
+            color: #999;
+            font-size: 1.2em;
+        }
+
+        /* Take Number Form */
+        .take-number-form {
+            display: flex;
+            gap: 10px;
+        }
+        .take-number-form input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        .take-number-form input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .take-number-form button {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .take-number-form button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Staff Controls */
+        .staff-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .staff-controls button {
+            flex: 1;
+            min-width: 120px;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .staff-controls button:hover {
+            transform: translateY(-2px);
+        }
+        .btn-call {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        .btn-complete {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+        .btn-refresh {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        /* Queue List */
+        .queue-list {
+            list-style: none;
+        }
+        .queue-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: background 0.2s;
+        }
+        .queue-item:hover {
+            background: #e9ecef;
+        }
+        .queue-item .number {
+            font-weight: bold;
+            font-size: 1.3em;
+            color: #667eea;
+        }
+        .queue-item .name {
+            color: #666;
+            flex: 1;
+            margin-left: 20px;
+        }
+        .queue-item .status {
+            padding: 4px 12px;
+            background: #ffeaa7;
+            color: #d68910;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+        .queue-item .time {
+            color: #999;
+            font-size: 0.9em;
+            margin-left: 15px;
+        }
+        .empty-queue {
+            text-align: center;
+            color: #999;
+            padding: 30px;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            background: #333;
+            color: white;
+            border-radius: 10px;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .toast.success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        .toast.error {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Queue Management System</h1>
+
+        <!-- Now Serving -->
+        <div class="card">
+            <h2>Now Serving</h2>
+            <div class="now-serving" id="nowServing">
+                <div class="no-serving">No one is being served</div>
+            </div>
+        </div>
+
+        <!-- Take a Number -->
+        <div class="card">
+            <h2>Take a Number</h2>
+            <div class="take-number-form">
+                <input type="text" id="customerName" placeholder="Enter your name" />
+                <button onclick="takeNumber()">Get Number</button>
+            </div>
+        </div>
+
+        <!-- Staff Controls -->
+        <div class="card">
+            <h2>Staff Controls</h2>
+            <div class="staff-controls">
+                <button class="btn-call" onclick="callNext()">Call Next</button>
+                <button class="btn-complete" onclick="completeService()">Complete</button>
+                <button class="btn-refresh" onclick="refresh()">Refresh</button>
+            </div>
+        </div>
+
+        <!-- Waiting List -->
+        <div class="card">
+            <h2>Waiting List (<span id="waitingCount">0</span>)</h2>
+            <ul class="queue-list" id="queueList">
+                <li class="empty-queue">No customers waiting</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const API_BASE = '';
+        let currentServingId = null;
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast ' + type + ' show';
+            setTimeout(() => {
+                toast.className = 'toast';
+            }, 3000);
+        }
+
+        function formatTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        async function fetchNowServing() {
+            try {
+                const response = await fetch(`${API_BASE}/queue/current`);
+                const container = document.getElementById('nowServing');
+
+                if (response.ok) {
+                    const data = await response.json();
+                    currentServingId = data.id;
+                    container.innerHTML = `
+                        <div class="current-number">${data.number}</div>
+                        <div class="current-name">${data.name}</div>
+                        <div class="status-badge">Serving</div>
+                    `;
+                } else {
+                    currentServingId = null;
+                    container.innerHTML = '<div class="no-serving">No one is being served</div>';
+                }
+            } catch (error) {
+                console.error('Error fetching current:', error);
+            }
+        }
+
+        async function fetchQueueList() {
+            try {
+                const response = await fetch(`${API_BASE}/queue/list`);
+                const data = await response.json();
+                const list = document.getElementById('queueList');
+                const count = document.getElementById('waitingCount');
+
+                count.textContent = data.length;
+
+                if (data.length === 0) {
+                    list.innerHTML = '<li class="empty-queue">No customers waiting</li>';
+                } else {
+                    list.innerHTML = data.map(item => `
+                        <li class="queue-item">
+                            <span class="number">${item.number}</span>
+                            <span class="name">${item.name}</span>
+                            <span class="status">Waiting</span>
+                            <span class="time">${formatTime(item.created_at)}</span>
+                        </li>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error fetching queue:', error);
+            }
+        }
+
+        async function takeNumber() {
+            const nameInput = document.getElementById('customerName');
+            const name = nameInput.value.trim();
+
+            if (!name) {
+                showToast('Please enter your name', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/queue/take`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    showToast(`Success! Your number is ${data.queue.number}`);
+                    nameInput.value = '';
+                    refresh();
+                } else {
+                    const error = await response.json();
+                    showToast(error.detail || 'Failed to get number', 'error');
+                }
+            } catch (error) {
+                showToast('Network error', 'error');
+            }
+        }
+
+        async function callNext() {
+            try {
+                const response = await fetch(`${API_BASE}/queue/call-next`, {
+                    method: 'POST'
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    showToast(`Now calling ${data.number} - ${data.name}`);
+                    refresh();
+                } else {
+                    const error = await response.json();
+                    showToast(error.detail || 'Failed to call next', 'error');
+                }
+            } catch (error) {
+                showToast('Network error', 'error');
+            }
+        }
+
+        async function completeService() {
+            if (!currentServingId) {
+                showToast('No one is currently being served', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/queue/${currentServingId}/complete`, {
+                    method: 'PATCH'
+                });
+
+                if (response.ok) {
+                    showToast('Service completed');
+                    refresh();
+                } else {
+                    const error = await response.json();
+                    showToast(error.detail || 'Operation failed', 'error');
+                }
+            } catch (error) {
+                showToast('Network error', 'error');
+            }
+        }
+
+        function refresh() {
+            fetchNowServing();
+            fetchQueueList();
+        }
+
+        // Initial load
+        refresh();
+
+        // Auto refresh every 5 seconds
+        setInterval(refresh, 5000);
+    </script>
+</body>
+</html>
